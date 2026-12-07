@@ -1,0 +1,19 @@
+# Runtime data: never commit user photos, DB or the privacy salt
+data/
+*.db
+*.db-wal
+*.db-shm
+.salt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets / OS
+.env
+.streamlit/secrets.toml
+.DS_Store
