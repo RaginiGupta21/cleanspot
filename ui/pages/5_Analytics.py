@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from analytics import eda, hotspots, priority, quality, trends
+from analytics import eda, hotspots, priority, quality, recurrence, trends
 from analytics.pipeline import run_pipeline
 from config import settings
 from db.connection import transaction
@@ -20,8 +20,8 @@ if df.empty:
     st.info("No data yet.")
     st.stop()
 
-tab_over, tab_time, tab_geo, tab_res, tab_q = st.tabs(
-    ["Overview", "Trends & timing", "Hotspot detection", "Resolution", "Data quality"])
+tab_over, tab_time, tab_geo, tab_ml, tab_res, tab_q = st.tabs(
+    ["Overview", "Trends & timing", "Hotspot detection", "Model training", "Resolution", "Data quality"])
 
 with tab_over:
     k = eda.kpis(df)
@@ -71,6 +71,42 @@ with tab_geo:
                         width="stretch")
     st.dataframe(hotspots.tune_eps(df, min_samples=ms).round(3), hide_index=True, width="stretch")
     st.caption("Higher silhouette = tighter, better-separated clusters; very high noise or one giant cluster means eps is off.")
+
+with tab_ml:
+    st.markdown("### Can we predict where reports will keep coming?")
+    st.write(f"**Task:** for each established hotspot, predict whether a *new* report appears nearby in the next "
+             f"{settings.RECURRENCE_HORIZON_DAYS} days. **Label** = what actually happened next (no manual labelling). "
+             "**Split** = by time (train on the past, test on the future) with a gap, so the model never sees the future. "
+             "**Baselines** = the priority score alone and a simple 'recent activity' count. A model is only used if it beats them.")
+    card = recurrence.load_card()
+    if card is None:
+        st.info("No model trained yet. Run `python scripts/train_model.py` (add `--synthetic` for demo data) "
+                "or train it from the Admin page.")
+    else:
+        if card.get("trained_on_synthetic"):
+            st.warning("This model was trained on **synthetic** data. It shows the method works, not real-world accuracy.")
+        c = st.columns(4)
+        c[0].metric("Examples", card["n_rows"]); c[1].metric("Train / test", f"{card['n_train']} / {card['n_test']}")
+        c[2].metric("Positive rate (test)", f"{card['positive_rate_test']:.0%}")
+        best = card["results"][card["best_model"]]
+        c[3].metric("Test ROC-AUC", "n/a" if best["test_auc"] is None else f"{best['test_auc']:.2f}", help="0.5 = random guessing, 1.0 = perfect")
+        res = pd.DataFrame(card["results"]).T.reset_index().rename(columns={
+            "index": "Model", "test_auc": "Test ROC-AUC", "test_ap": "Test avg. precision", "cv_auc": "CV ROC-AUC (train)",
+            "cv_std": "CV std", "brier": "Brier"}).round(3)
+        st.dataframe(res[["Model", "CV ROC-AUC (train)", "CV std", "Test ROC-AUC", "Test avg. precision", "Brier"]], hide_index=True, width="stretch")
+        if card["useful"]:
+            st.success(f"Selected model: **{card['best_model']}**. It beats chance and both baselines, so its recurrence risk "
+                       "appears (labelled experimental) on the Priority page.")
+        else:
+            st.info(f"Selected model (by cross-validation): **{card['best_model']}**. It does **not** beat the simple baselines "
+                    "on the test period, so it is **not used** in the rankings. The explainable score stays the primary signal. "
+                    "This is a legitimate result: simple heuristics often match small-data models.")
+        a, b = st.columns(2)
+        a.plotly_chart(eda.roc_fig(card), width="stretch")
+        b.plotly_chart(eda.calibration_fig(card), width="stretch")
+        st.plotly_chart(eda.importance_fig(card), width="stretch")
+        st.caption(f"Trained {card['trained_at']} UTC · test period starts {card['split_cut'][:10]} · "
+                   "full details in docs/MODEL_CARD.md")
 
 with tab_res:
     res = trends.resolution_times(df)

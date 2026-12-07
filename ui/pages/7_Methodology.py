@@ -27,6 +27,13 @@ and labels strays as noise. Isolated reports are still ranked individually.
 **Medium** ≥ {settings.LEVEL_THRESHOLDS[2][1]:.0f}, otherwise **Low**. These thresholds are initial values and
 should be recalibrated on real data.
 
+### Step 3: a learned model (recurrence risk)
+A supervised model predicts whether a hotspot receives a **new report within {settings.RECURRENCE_HORIZON_DAYS} days**. Training
+rows are weekly-ish snapshots built only from the past; the label is what happened next. Data are split **by time** with a gap
+(never randomly), models are chosen by cross-validation on the training period, and a single final test on the later period is
+reported. The model is compared with two baselines (the priority score alone and a plain recent-activity count) and is shown in the
+app **only if it beats both**. Full details are in Analytics > Model training.
+
 ### Safeguards
 - **Evidence confidence** (Low / Medium / High) depends on independent reporters and moderator verification.
   Low-confidence locations cannot be Critical.

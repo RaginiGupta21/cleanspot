@@ -17,9 +17,9 @@ def save_run(conn, meta: dict, locations: list[dict]) -> int:
     for loc in locations:
         hid = conn.execute(
             "INSERT INTO hotspots (run_id, cluster_label, label, centroid_lat, centroid_lon, radius_m, n_reports,"
-            " n_open, n_reporters, trend) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            " n_open, n_reporters, trend, recurrence_risk) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (run_id, loc["cluster_label"], loc["label"], loc["centroid_lat"], loc["centroid_lon"], loc["radius_m"],
-             loc["n_reports"], loc["n_open"], loc["n_reporters"], loc["trend"])).lastrowid
+             loc["n_reports"], loc["n_open"], loc["n_reporters"], loc["trend"], loc.get("recurrence_risk"))).lastrowid
         conn.executemany("INSERT INTO hotspot_members (hotspot_id, report_id) VALUES (?,?)",
                          [(hid, int(rid)) for rid in loc["member_ids"]])
         p = loc.get("priority")
@@ -47,7 +47,7 @@ def latest_run(conn, include_synthetic: bool = False):
 def ranked_df(conn, run_id: int) -> pd.DataFrame:
     sql = """
       SELECT h.id AS hotspot_id, h.cluster_label, h.label, h.centroid_lat, h.centroid_lon, h.radius_m,
-             h.n_reports, h.n_open, h.n_reporters, h.trend,
+             h.n_reports, h.n_open, h.n_reporters, h.trend, h.recurrence_risk,
              p.score, p.level, p.severity_c, p.frequency_c, p.recency_c, p.feedback_c,
              p.confidence, p.explanation,
              (SELECT COUNT(*) FROM authority_responses a JOIN hotspot_members m ON m.report_id = a.report_id

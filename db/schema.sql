@@ -91,7 +91,8 @@ CREATE TABLE IF NOT EXISTS hotspots (
   n_reports     INTEGER,
   n_open        INTEGER,
   n_reporters   INTEGER,
-  trend         TEXT                       -- rising / stable / falling
+  trend         TEXT,                      -- rising / stable / falling
+  recurrence_risk REAL                     -- ML probability of new reports within the horizon (NULL if no model)
 );
 
 CREATE TABLE IF NOT EXISTS hotspot_members (

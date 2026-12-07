@@ -9,7 +9,6 @@ from db.repositories import snapshots
 
 def _frame():
     r = generate(seed=11)["reports"].copy()
-    r["id"] = range(1, len(r) + 1)
     r["public_id"] = [f"CS-{i:06d}" for i in r["id"]]
     r["description"] = None
     r["n_photos"] = 0

@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from analytics import hotspots, priority, trends
+from analytics import hotspots, priority, recurrence, trends
 from config import settings
 from db.connection import transaction
 from db.repositories import feedback as fb_repo
@@ -24,7 +24,7 @@ def _label(sub: pd.DataFrame, lat: float, lon: float) -> str:
 
 
 def compute(df: pd.DataFrame, net: pd.DataFrame, now: pd.Timestamp, eps_m: float, min_samples: int,
-            weights: dict | None = None) -> tuple[list[dict], dict]:
+            weights: dict | None = None, risk_model=None) -> tuple[list[dict], dict]:
     """Pure function (no database): returns (locations, metrics). Easy to unit-test."""
     df = df[df["status"] != "rejected"].reset_index(drop=True)
     if df.empty:
@@ -42,7 +42,7 @@ def compute(df: pd.DataFrame, net: pd.DataFrame, now: pd.Timestamp, eps_m: float
             n_reporters=int(open_sub["reporter_hash"].nunique()),
             label=_label(sub, g["centroid_lat"], g["centroid_lon"]),
             trend=trends.velocity_label(sub["created_at"], now),
-            member_ids=[int(i) for i in sub["id"]], priority=None,
+            member_ids=[int(i) for i in sub["id"]], priority=None, recurrence_risk=None,
         )
         if len(open_sub):
             ages = ((now - open_sub["created_at"]).dt.total_seconds() / 86400).clip(lower=0)
@@ -50,6 +50,9 @@ def compute(df: pd.DataFrame, net: pd.DataFrame, now: pd.Timestamp, eps_m: float
             loc["priority"] = priority.score_location(
                 open_sub["severity"].to_numpy(), ages.to_numpy(), net_total, loc["n_reporters"],
                 int((open_sub["status"] == "verified").sum()), weights)
+        if risk_model is not None and len(open_sub):
+            net_all = float(sum(net_map.get(int(i), 0) for i in sub["id"]))
+            loc["recurrence_risk"] = recurrence.predict_risk(risk_model, recurrence.location_features(sub, now, net_all))
         locations.append(loc)
     return locations, m
 
@@ -60,7 +63,7 @@ def locations_to_ranked(locations: list[dict]) -> pd.DataFrame:
         if loc["priority"]:
             rows.append({**{k: v for k, v in loc.items() if k not in ("priority", "member_ids")}, **loc["priority"]})
     cols = ["label", "score", "level", "confidence", "n_open", "n_reporters", "trend", "severity_c", "frequency_c",
-            "recency_c", "feedback_c", "centroid_lat", "centroid_lon", "radius_m", "explanation", "cluster_label"]
+            "recency_c", "feedback_c", "recurrence_risk", "centroid_lat", "centroid_lon", "radius_m", "explanation", "cluster_label"]
     out = pd.DataFrame(rows, columns=cols)
     return out.sort_values("score", ascending=False).reset_index(drop=True)
 
@@ -71,10 +74,12 @@ def run_pipeline(include_synthetic: bool = False, eps_m: float = settings.DBSCAN
     with transaction() as conn:
         df = repo.fetch_reports_df(conn, include_synthetic)
         net = fb_repo.net_by_report_df(conn, include_synthetic)
-    locations, m = compute(df, net, now, eps_m, min_samples)
+    risk_model = recurrence.load_for_scope(include_synthetic)
+    locations, m = compute(df, net, now, eps_m, min_samples, risk_model=risk_model)
     meta = dict(algorithm="DBSCAN(haversine)", params=dict(eps_m=eps_m, min_samples=min_samples,
                                                            weights=settings.WEIGHTS),
-                n_reports=int((df["status"] != "rejected").sum()), include_synthetic=include_synthetic, **m)
+                n_reports=int((df["status"] != "rejected").sum()), include_synthetic=include_synthetic,
+                risk_model_used=risk_model is not None, **m)
     run_id = None
     if persist:
         with transaction() as conn:

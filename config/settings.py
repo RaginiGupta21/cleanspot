@@ -15,6 +15,7 @@ DB_PATH = DATA_DIR / "cleanspot.db"
 UPLOAD_DIR = DATA_DIR / "uploads"
 EXPORT_DIR = DATA_DIR / "exports"
 SALT_FILE = DATA_DIR / ".salt"
+MODEL_DIR = DATA_DIR / "models"
 SCHEMA_PATH = BASE_DIR / "db" / "schema.sql"
 
 # ------------------------------------------------------------ pilot location
@@ -88,3 +89,11 @@ FEEDBACK_SATURATION = 5      # net confirmations that give feedback component 1.
 # Initial thresholds: recalibrate on real data (see Methodology page).
 LEVEL_THRESHOLDS = (("Critical", 75.0), ("High", 55.0), ("Medium", 35.0), ("Low", 0.0))
 KEEP_RUNS = 20
+
+# --------------------------------------------------------- recurrence model (ML)
+RECURRENCE_HORIZON_DAYS = 7       # predict: new report near this hotspot within N days?
+RECURRENCE_SNAPSHOT_EVERY_DAYS = 3
+RECURRENCE_MIN_HISTORY_DAYS = 28
+RECURRENCE_MIN_ROWS = 150         # refuse to train on less than this many examples
+RECURRENCE_MIN_PER_CLASS = 20
+RECURRENCE_MIN_USEFUL_AUC = 0.60  # below this the model is not shown in the UI

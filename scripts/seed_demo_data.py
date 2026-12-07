@@ -24,11 +24,12 @@ from services import report_service, timeutil  # noqa: E402
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reset", action="store_true", help="delete existing synthetic data first")
-    ap.add_argument("--days", type=int, default=120)
+    ap.add_argument("--days", type=int, default=240)
+    ap.add_argument("--sites", type=int, default=24)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
     init_db()
-    data = generate(n_days=args.days, seed=args.seed)
+    data = generate(n_days=args.days, seed=args.seed, n_sites=args.sites)
     reports, votes = data["reports"], data["votes"]
     with transaction() as conn:
         if args.reset:
@@ -46,10 +47,10 @@ def main():
             if r.status != "new":
                 actor = "community" if r.resolution_source == "community" else "admin"
                 repo.add_status_history(conn, rid, "new", r.status, actor, "Synthetic transition", resolved or created)
-            ids[i] = rid
+            ids[int(r.id)] = rid
         for v in votes.itertuples():
-            conn.execute("INSERT OR IGNORE INTO feedback (report_id, reporter_hash, feedback_type) VALUES (?,?,?)",
-                         (ids[v.report_idx], v.reporter_hash, v.feedback_type))
+            conn.execute("INSERT OR IGNORE INTO feedback (report_id, reporter_hash, feedback_type, created_at) VALUES (?,?,?,?)",
+                         (ids[int(v.report_id)], v.reporter_hash, v.feedback_type, timeutil.to_db(v.created_at)))
     print(f"Inserted {len(reports)} synthetic reports and {len(votes)} votes (is_synthetic=1).")
 
 

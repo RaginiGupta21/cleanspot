@@ -33,3 +33,15 @@ def net_by_report_df(conn, include_synthetic: bool = False) -> pd.DataFrame:
       WHERE (:syn = 1 OR r.is_synthetic = 0) GROUP BY f.report_id
     """
     return pd.read_sql_query(sql, conn, params={"syn": int(include_synthetic)})
+
+
+def fetch_votes_df(conn, include_synthetic: bool = False) -> pd.DataFrame:
+    """Every vote with its timestamp and +1/-1 value (needed to rebuild feedback 'as of' a past date)."""
+    sql = """
+      SELECT f.report_id, f.feedback_type, f.created_at,
+             CASE WHEN f.feedback_type IN ('still_there','also_seen') THEN 1 ELSE -1 END AS value
+      FROM feedback f JOIN reports r ON r.id = f.report_id WHERE (:syn = 1 OR r.is_synthetic = 0)
+    """
+    df = pd.read_sql_query(sql, conn, params={"syn": int(include_synthetic)})
+    df["created_at"] = pd.to_datetime(df["created_at"])
+    return df

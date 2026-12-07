@@ -40,13 +40,19 @@ if hide_single:
 v = v.reset_index(drop=True)
 v.insert(0, "Rank", v.index + 1)
 
+has_risk = v["recurrence_risk"].notna().any()
+cols = ["Rank", "label", "level", "score", "confidence", "n_open", "n_reporters", "trend"] + (["recurrence_risk"] if has_risk else []) + ["n_authority_responses"]
 st.dataframe(
-    v[["Rank", "label", "level", "score", "confidence", "n_open", "n_reporters", "trend", "n_authority_responses"]].rename(columns={
+    v[cols].rename(columns={"recurrence_risk": "Recurrence risk (experimental)",
         "label": "Location", "level": "Priority", "score": "Score", "confidence": "Evidence confidence",
         "n_open": "Open reports", "n_reporters": "Reporters", "trend": "Trend (14d)",
         "n_authority_responses": "Authority responses logged"}),
     hide_index=True, width="stretch",
-    column_config={"Score": st.column_config.ProgressColumn("Score", min_value=0, max_value=100, format="%.0f")})
+    column_config={"Score": st.column_config.ProgressColumn("Score", min_value=0, max_value=100, format="%.0f"),
+                   "Recurrence risk (experimental)": st.column_config.ProgressColumn("Recurrence risk (experimental)", min_value=0, max_value=1, format="%.2f")})
+if has_risk:
+    st.caption(f"Recurrence risk = model-estimated chance of a new report nearby within {settings.RECURRENCE_HORIZON_DAYS} days. "
+               "It is separate from the priority score. See Analytics > Model training for how well it works.")
 st.download_button("Download ranking (CSV)", v.drop(columns=["hotspot_id", "report_ids", "explanation"]).to_csv(index=False),
                    "cleanspot_priority_ranking.csv", "text/csv")
 

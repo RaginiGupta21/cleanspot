@@ -15,8 +15,8 @@ has acted.
 | Issue tracker | Filter and search, status timeline, community feedback, explicit "No authority response recorded" |
 | Cleanliness map | Severity-coloured markers, heatmap, priority hotspot circles |
 | Priority rankings | Critical / High / Medium / Low ranking with score breakdown, confidence and plain-language explanation |
-| Analytics | EDA, weekly trends with significance caveats, DBSCAN tuning (k-distance, eps grid), resolution times, data quality |
-| Admin | Login, moderation queue, authority-response log (reference required), analytics re-run, weight sensitivity, CSV export |
+| Analytics | EDA, weekly trends with significance caveats, DBSCAN tuning (k-distance, eps grid), **model training results (ROC, calibration, importance)**, resolution times, data quality |
+| Admin | Login, moderation queue, authority-response log (reference required), analytics re-run, weight sensitivity, **model training button**, CSV export |
 | Methodology | Transparent scoring, limitations, privacy |
 
 ## Quick start
@@ -48,6 +48,10 @@ UI pages contain no SQL and no ML logic, so each layer is testable.
   from open reports only. Log-damped frequency resists spam; recency uses a 7-day half-life.
 - **Safeguards:** evidence-confidence rating (low confidence can't be Critical), weight-sensitivity analysis
   (Spearman rank stability), stored snapshots, explanation text per location.
+- **Learned model (recurrence risk):** supervised model predicting whether a hotspot gets a new report within 7 days.
+  Leak-free snapshots, **time-based split with a gap**, model chosen by cross-validation on train, one final test,
+  compared with two baselines, shown in the app **only if it beats them**. On the demo data it does *not*, and the app says so
+  (see `docs/MODEL_CARD.md`). Train it with `python scripts/train_model.py --synthetic`.
 - **Trends:** weekly counts, rolling mean, linear slope with p-value, day/hour heatmap. The projection is shown only with 8+ weeks of data.
 
 ## Honest by design
@@ -63,8 +67,24 @@ numbers in descriptions are masked. Runtime data (`data/`) is git-ignored.
 
 ## Tests
 ```bash
-python -m pytest -q        # 79 tests: DB constraints, privacy, images, workflow, rules, DBSCAN recovery, scoring, UI smoke
+python -m pytest -q        # 90 tests: DB constraints, privacy, images, workflow, rules, DBSCAN recovery, scoring, ML leakage checks, importer, UI smoke
 ```
+
+## Documentation for your report and viva
+| File | What it is |
+|---|---|
+| `docs/PROJECT_REPORT.md` | full report: problem, methods, worked examples, results, testing, limitations |
+| `docs/VIVA_QA.md` | 40+ likely viva questions with model answers |
+| `docs/DATA_DICTIONARY.md` | every table, column and ML feature |
+| `docs/MODEL_CARD.md` | auto-generated results of the ML model |
+| `docs/PRESENTATION_OUTLINE.md` | 12-slide outline and demo script |
+
+## Data: synthetic vs real
+The repo ships with a **realistic synthetic generator** (dynamic hotspots, clean-ups, reporting bias) so everything can be tested and
+validated. All results in `docs/` come from it and are labelled as such. For genuine data:
+1. Run a pilot collection (below), and/or
+2. Import a city's public complaints CSV into a **separate** folder with `scripts/import_csv.py` (see its docstring), then
+   `CLEANSPOT_DATA_DIR=data_public python scripts/train_model.py`.
 
 ## Collecting genuine data (recommended for a credible project)
 1. Pick a small pilot area (campus, hostel zone, a few neighbourhoods).
@@ -81,4 +101,4 @@ Weights are expert judgement, not learned from outcomes. Anonymous tokens are pe
 isn't identity). Reporting is uneven across areas. Optional future work: photo-based severity sanity check, per-ward normalisation.
 
 ## Git workflow
-`./scripts/git_phase.sh init`, then run phases `0` to `10` on separate days, pushing after each.
+`./scripts/git_phase.sh init`, then run phases `0` to `12` on separate days, pushing after each.

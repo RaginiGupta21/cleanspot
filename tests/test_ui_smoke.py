@@ -32,3 +32,22 @@ def test_page_loads_with_demo_data(tmp_db, page, monkeypatch):
 def test_main_app_runs(tmp_db):
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
     assert not at.exception, at.exception
+
+
+def test_pages_with_a_useful_trained_model(tmp_db, monkeypatch):
+    """Train on demo data, force the 'useful' flag, and make sure the risk column and ML tab render."""
+    import sys
+    from analytics import recurrence
+    from analytics.pipeline import run_pipeline
+    from scripts.seed_demo_data import main as seed
+    monkeypatch.setattr(sys, "argv", ["seed"])
+    seed()
+    model, card = recurrence.train_from_db(include_synthetic=True, persist=False)
+    recurrence.save(model, dict(card, useful=True))
+    res = run_pipeline(include_synthetic=True)
+    assert res["ranked"]["recurrence_risk"].notna().any()
+    for page in ("4_Priority_Rankings.py", "5_Analytics.py"):
+        at = AppTest.from_file(str(ROOT / "ui" / "pages" / page), default_timeout=120)
+        at.session_state["include_synthetic"] = True
+        at.run()
+        assert not at.exception, at.exception

@@ -12,6 +12,7 @@ def tmp_db(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "UPLOAD_DIR", tmp_path / "uploads")
     monkeypatch.setattr(settings, "EXPORT_DIR", tmp_path / "exports")
     monkeypatch.setattr(settings, "SALT_FILE", tmp_path / ".salt")
+    monkeypatch.setattr(settings, "MODEL_DIR", tmp_path / "models")
     init_db()
     return tmp_path
 

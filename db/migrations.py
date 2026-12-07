@@ -5,6 +5,13 @@ from config import settings
 from db.connection import get_conn
 
 
+def _add_missing_columns(conn) -> None:
+    """Lightweight migration so databases created by earlier versions keep working."""
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(hotspots)")}
+    if "recurrence_risk" not in cols:
+        conn.execute("ALTER TABLE hotspots ADD COLUMN recurrence_risk REAL")
+
+
 def init_db() -> None:
     sql = settings.SCHEMA_PATH.read_text(encoding="utf-8")
     settings.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
@@ -12,6 +19,7 @@ def init_db() -> None:
     conn = get_conn()
     try:
         conn.executescript(sql)
+        _add_missing_columns(conn)
         conn.commit()
     finally:
         conn.close()

@@ -79,3 +79,35 @@ def resolution_fig(res: pd.DataFrame):
     return px.histogram(res, x="days_to_resolve", color="resolved_by", nbins=20,
                         title="Days from report to 'resolved' status on this platform",
                         color_discrete_sequence=["#1b7f5c", "#2c6fbb"]).update_layout(**_LAYOUT, xaxis_title="Days")
+
+
+# ------------------------------------------------------------- ML model figures
+def roc_fig(card: dict):
+    import plotly.graph_objects as go
+    fig = go.Figure()
+    fig.add_scatter(x=card["roc"]["model"]["fpr"], y=card["roc"]["model"]["tpr"], name=f"{card['best_model']} (selected model)",
+                    line=dict(color="#1b7f5c", width=3))
+    fig.add_scatter(x=card["roc"]["baseline"]["fpr"], y=card["roc"]["baseline"]["tpr"], name="priority score alone",
+                    line=dict(color="#e67e22", width=2))
+    fig.add_scatter(x=[0, 1], y=[0, 1], name="random guessing", line=dict(color="#999", dash="dash"))
+    fig.update_layout(title="ROC curve on the untouched test period", xaxis_title="False positive rate",
+                      yaxis_title="True positive rate", **_LAYOUT, legend=dict(orientation="h", y=-0.25))
+    return fig
+
+
+def calibration_fig(card: dict):
+    import plotly.graph_objects as go
+    c = pd.DataFrame(card["calibration"])
+    fig = go.Figure()
+    fig.add_scatter(x=c["mean_predicted"], y=c["observed_rate"], mode="lines+markers", name="model", line=dict(color="#1b7f5c"))
+    fig.add_scatter(x=[0, 1], y=[0, 1], name="perfect calibration", line=dict(color="#999", dash="dash"))
+    fig.update_layout(title="Calibration: predicted vs observed rate", xaxis_title="Mean predicted probability",
+                      yaxis_title="Observed share with new reports", **_LAYOUT, legend=dict(orientation="h", y=-0.25))
+    return fig
+
+
+def importance_fig(card: dict):
+    d = pd.DataFrame(card["importance"]).sort_values("importance")
+    return px.bar(d, x="importance", y="feature", orientation="h", error_x="std",
+                  title="Permutation importance (drop in test ROC-AUC)", color_discrete_sequence=["#1b7f5c"]
+                  ).update_layout(**_LAYOUT, yaxis_title=None)

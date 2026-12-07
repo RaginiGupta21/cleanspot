@@ -2,7 +2,7 @@ import time
 
 import streamlit as st
 
-from analytics import priority
+from analytics import priority, recurrence
 from analytics.pipeline import run_pipeline
 from config import settings
 from db.connection import transaction
@@ -50,7 +50,7 @@ if c2.button("Sign out"):
     st.rerun()
 
 syn = common.include_synthetic()
-tab_mod, tab_auth, tab_run, tab_exp = st.tabs(["Moderation", "Authority responses", "Analytics run", "Export"])
+tab_mod, tab_auth, tab_run, tab_ml, tab_exp = st.tabs(["Moderation", "Authority responses", "Analytics run", "Train model", "Export"])
 
 # -------------------------------------------------------------------- moderation
 with tab_mod:
@@ -116,6 +116,20 @@ with tab_run:
         st.markdown("**Weight sensitivity** (each weight shifted by ±10 points)")
         st.dataframe(priority.weight_sensitivity(res["ranked"]), hide_index=True, width="stretch")
         st.caption("Spearman close to 1 and full top-5 overlap mean the ranking is robust to the exact weights.")
+
+# -------------------------------------------------------------------------- model
+with tab_ml:
+    st.write("Trains the recurrence-risk model with a time-based split and compares it with simple baselines. "
+             "It needs several weeks of reports (at least a few hundred training examples).")
+    use_syn = st.checkbox("Train on synthetic demo data", value=syn)
+    if st.button("Train / re-train model", type="primary"):
+        with st.spinner("Building snapshots and training..."):
+            try:
+                _, card = recurrence.train_from_db(use_syn)
+                st.success(f"Done. Selected {card['best_model']}; shown in the app: {'yes' if card['useful'] else 'no (does not beat baselines)'}.")
+            except ValueError as exc:
+                st.warning(f"Cannot train yet: {exc}")
+    st.caption("Results appear under Analytics > Model training. Re-run the analytics afterwards to refresh the rankings.")
 
 # ------------------------------------------------------------------------ export
 with tab_exp:
