@@ -6,13 +6,14 @@ from db.connection import transaction
 from db.repositories import reports as repo
 from services import admin_service, image_service, report_service, user_service
 from services.rbac import PermissionDenied
-from ui.components import common
+from ui.components import common, tour
 from ui.components.auth_ui import guard
 from ui.components.layout import callout, footer, page_header
 
 actor = guard("report.moderate", "Administration is for administrator accounts only.")
 page_header("Administration", "Moderate reports, manage accounts and review the audit log.", eyebrow="Administrator")
 syn = common.include_synthetic()
+tour.render("admin", tour.ADMIN_STEPS)
 tab_mod, tab_fwd, tab_users, tab_audit = st.tabs(["Moderation", "Forward to authority", "Users", "Audit log"])
 
 # ------------------------------------------------------------------ moderation
