@@ -7,12 +7,13 @@ from config import settings
 from db.connection import transaction
 from db.repositories import reports as report_repo
 from db.repositories import snapshots
-from ui.components import common, maps
+from ui.components import common, maps, tour
 from ui.components.layout import callout, footer, page_header
 
 page_header("Priority rankings", "Locations ranked by a transparent score. Every score shows how it was built.", eyebrow="Community")
 syn = common.include_synthetic()
 common.synthetic_banner()
+tour.render("priority", tour.PRIORITY_STEPS)
 callout(common.NO_ACTION_NOTE, "neutral")
 
 run_id = ensure_snapshot(syn)
