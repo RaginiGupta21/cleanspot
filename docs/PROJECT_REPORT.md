@@ -2,8 +2,8 @@
 ### Project report (BSc Data Science)
 
 > All numbers in this report come from a real run of the code in this repository on **synthetic, clearly flagged data**
-> (see Section 6). They demonstrate that the methods work. They are not evidence of accuracy on real communities.
-> Replace them with your own results once you have collected real reports (Section 6.2).
+> (see Section 6) generated with a **fixed anchor date** so you can reproduce them exactly (Appendix A). They demonstrate that the
+> methods work. They are not evidence of accuracy on real communities. Replace them with your own results once you have real reports (Section 6.2).
 
 ---
 
@@ -67,7 +67,7 @@ No real community data exists yet, so development uses a **synthetic generator**
 | Some areas report more | Per-site reporting multiplier (0.7, 1.0, 1.5): volume is not the same as waste |
 | One-off strays | 120 scattered isolated reports |
 
-The default world has 24 sites, 240 days, 924 reports (905 after removing rejected), 60 anonymous reporters and 2,021 votes.
+The reference world (seed 42, anchor date 2026-06-30) has 24 sites, 240 days, 892 reports (863 after removing rejected), 60 anonymous reporters and 1,821 votes. 732 of the 863 are resolved by the end of the window because periodic clean-ups resolve most open reports. **Why an anchor date?** The generator places events relative to a calendar, so the weekday pattern shifts if you generate data on a different day, which changes results slightly. Fixing the anchor makes every number here exactly reproducible.
 
 ### 6.2 Getting real data (recommended)
 1. **Pilot collection:** choose a campus or neighbourhood; recruit 10-20 classmates for 2 weeks; aim for 150-300 reports; photograph issues, not people.
@@ -89,15 +89,15 @@ Coordinates in radians; `eps = 75 m / 6,371,000 m`; `min_samples = 3`; metric `h
 
 | eps (m) | clusters | noise | silhouette |
 |---|---|---|---|
-| 30 | 24 | 15.7% | 0.951 |
-| 50 | 24 | 12.9% | 0.952 |
-| 75 | 24 | 12.5% | 0.951 |
-| 100 | 24 | 12.4% | 0.951 |
-| 150 | 25 | 11.3% | 0.948 |
-| 200 | 29 | 9.9% | 0.939 |
+| 30 | 23 | 16.2% | 0.954 |
+| 50 | 24 | 13.7% | 0.953 |
+| 75 | 24 | 13.4% | 0.953 |
+| 100 | 24 | 13.0% | 0.951 |
+| 150 | 26 | 11.5% | 0.945 |
+| 200 | 28 | 10.4% | 0.935 |
 
-The number of clusters is stable from 30 to 100 m, so 75 m sits in a plateau. At 200 m, clusters start splitting, so the
-result becomes parameter-dependent. **Validation:** on 10 fresh synthetic worlds (≈20 detectable planted hotspots each) DBSCAN recovered 100% of
+The number of clusters is stable between 50 and 100 m, so 75 m sits in a plateau. At 150 to 200 m, clusters start splitting, so the
+result becomes parameter-dependent. **Validation:** on 10 fresh synthetic worlds (about 20 detectable planted hotspots each) DBSCAN recovered 100% of
 planted centres within 100 m at eps 50, 75 and 100. **Caution:** silhouette ≈ 0.95 is unusually high because synthetic sites are tight (σ ≈ 22 m) and
 at least 300 m apart. Real data will be messier.
 
@@ -127,8 +127,8 @@ and moderator verification; **low confidence cannot be Critical**.
 The weights are expert judgement, not learned. That is stated openly.
 
 ### 7.4 Trend analysis
-Weekly counts, rolling mean, linear slope with p-value (only with ≥ 4 weeks), projection (only with ≥ 8 weeks). On the demo world the weekly trend
-is flat (slope +0.05 reports/week, p = 0.63, 35 weeks), which is the correct reading: the generator has no overall growth.
+Weekly counts, rolling mean, linear slope with p-value (only with ≥ 4 weeks), projection (only with ≥ 8 weeks). On the reference world the weekly trend
+is flat (slope -0.06 reports/week, p = 0.63, 36 weeks), which is the correct reading: the generator has no overall growth.
 The page warns that a rising count can mean more users, not more litter.
 
 ### 7.5 Recurrence-risk model (the supervised-learning part)
@@ -143,30 +143,40 @@ The page warns that a rising count can mean more users, not more litter.
 5. *Baselines* (no training): (a) the priority score alone, (b) recent activity count.
 6. *Models:* regularised logistic regression, random forest, gradient boosting. **Selection uses 3-fold expanding-window cross-validation on the training period only.**
 7. *Evaluation once* on the untouched test period: ROC-AUC, average precision, Brier score, calibration, permutation importance.
-8. *Deployment gate:* the model's output appears in the app only if it beats chance (AUC ≥ 0.60) **and both baselines**, and only on the same kind of data it was trained on (a synthetic-trained model never scores real data).
+8. *Deployment gate:* the model's output appears in the app only if it beats chance (AUC >= 0.60) **and the better baseline by at least 0.03 AUC**, and only on the same kind of data it was trained on (a synthetic-trained model never scores real data).
 
-**Data:** 1,432 examples (train 903, test 460), positive rate 57% train / 53% test.
+**Data (reference world):** 1,443 examples (train 891, test 480) from 69 snapshots; positive rate 57% in train, 43% in test.
 
-**Results on the test period (default demo world, seed 42)**
+**Results on the test period**
 
 | Model | CV ROC-AUC (train) | Test ROC-AUC | Test avg. precision | Brier |
 |---|---|---|---|---|
-| Baseline: priority score | n/a | 0.557 | 0.566 | n/a |
-| Baseline: recent activity | n/a | 0.681 | 0.664 | n/a |
-| Logistic regression (selected by CV) | 0.676 ± 0.012 | 0.635 | 0.627 | 0.239 |
-| Random forest | 0.665 ± 0.030 | 0.671 | 0.667 | 0.228 |
-| Gradient boosting | 0.614 ± 0.077 | 0.642 | 0.629 | 0.235 |
+| Baseline: priority score | n/a | 0.670 | 0.552 | n/a |
+| Baseline: recent activity | n/a | 0.713 | 0.608 | n/a |
+| Logistic regression | 0.654 ± 0.030 | 0.756 | 0.667 | 0.202 |
+| Random forest | 0.655 ± 0.034 | 0.775 | 0.695 | 0.203 |
+| Gradient boosting (selected by CV) | 0.665 ± 0.029 | 0.728 | 0.672 | 0.210 |
 
-**Robustness (5 fresh synthetic worlds, mean ± sd of test ROC-AUC):** priority score 0.693 ± 0.054 · recent activity 0.761 ± 0.031 ·
-logistic regression 0.734 ± 0.069 · random forest 0.724 ± 0.071 · gradient boosting 0.711 ± 0.086.
+**Robustness (5 fresh synthetic worlds, same anchor; mean ± sd of test ROC-AUC):** priority score 0.687 ± 0.073 · recent activity 0.750 ± 0.038 ·
+logistic regression 0.753 ± 0.062 · random forest 0.765 ± 0.069 · gradient boosting 0.755 ± 0.081.
 
 **Interpretation (important for your viva).**
-- The learned models reach ROC-AUC ≈ 0.63-0.73, clearly above chance (0.5) but **not better than the one-line "recent activity" baseline**. With ~1,400 examples and a noisy target, a simple signal is hard to beat. So the app **does not use** the model's output. That is the system working as designed.
+- All three models are clearly above chance (0.5) and above the priority score. The selected model (gradient boosting, chosen by cross-validation, not by test score) beats the recent-activity baseline by 0.015 AUC on the reference world.
+- Across five fresh worlds the learned models average 0.75 to 0.77 against 0.750 for the baseline, and the spread between worlds is 0.04 to 0.08. **The advantage over a one-line "recent activity" rule is therefore within noise.** The deployment gate requires a margin of 0.03, so the model is **not used** in the rankings. The rule was added after seeing this variability; without it the model would have been shown, and that would have overstated the evidence.
 - The **priority score is a weaker predictor of recurrence** than recent activity. That is expected: it was designed to say how much attention a place needs now (severity, evidence), not whether reports will continue.
-- Process note: after the first run the generator was scaled up (200 → 1,432 examples) and models regularised because of class imbalance and unstable cross-validation. Then three features were added from domain reasoning. These changes did not improve the test result, and tuning was stopped rather than chasing the test set. Fresh seeds were used for the robustness check. Because the first run's test scores were seen before these changes, the original test period is not perfectly pristine; the fresh-seed check is the cleaner evidence.
+- Calibration is reasonable in the middle of the range but the model is not perfectly calibrated (see `docs/MODEL_CARD.md`). The strongest features are the report rate (`rate_per_day`) and `n_last28`.
+- Process notes: (1) after a first run the generator was scaled up and models were regularised because of class imbalance and unstable cross-validation; (2) three features were added from domain reasoning; (3) the generator was found to depend on the calendar date, so a fixed anchor date was added for reproducibility; (4) the 0.03 margin was added after observing seed-to-seed noise. Some test scores were seen before changes (1) to (4), so the original test period is not perfectly pristine; the fresh-seed check is the cleaner evidence.
+
+### 7.6 Accounts, authentication and authorisation
+Detailed design is in `docs/ACCESS_CONTROL.md`. In short:
+- **Roles:** guest, citizen (optional account), analyst, government authority and administrator. Each has a separate permission set (a role-based access control matrix in `services/rbac.py`).
+- **Authentication:** username and password (PBKDF2-HMAC-SHA256, 200,000 iterations, per-user salt). Failed attempts are counted per account and lock it for 15 minutes after 5. Sessions end after 30 minutes idle. Citizens have no email, so a one-time recovery code is shown at sign-up for password reset; staff passwords are reset by an administrator. Admin-created accounts get a temporary password that must be changed at first sign-in.
+- **Authorisation:** enforced in the service layer (`require()`), plus hidden navigation and page guards (defence in depth).
+- **Separation of duties:** staff cannot report or vote; only government accounts can record that an authority acknowledged or acted; an administrator may only record "forwarded".
+- **Audit log:** sign-ins, failures, lockouts, moderation, account changes, analytics runs, exports and official responses.
 
 ## 8. Testing
-90 automated tests (`python -m pytest -q`):
+Automated tests (`python -m pytest -q`, 120+):
 
 | Area | Examples |
 |---|---|
@@ -178,7 +188,11 @@ logistic regression 0.734 ± 0.069 · random forest 0.724 ± 0.071 · gradient b
 | Hotspots | planted-hotspot recovery, noise handling, tiny/empty inputs |
 | Priority | exact component values, half-life, log damping and caps, monotonicity, threshold boundaries, single report never Critical, explanation never claims action, sensitivity stability |
 | Recurrence model | features use only the past, label correctness on a hand-built case, time split has a gap, refuses tiny data, selection ignores test set, scope gate, model card |
-| UI | every page loads empty and with data; ML tab and risk column render |
+| Authentication | register/login, generic errors, lockout (persisted), password and username policy, recovery code (one-time, rotating), forced password change, deactivation |
+| Authorisation | permission matrix by role, separation of duties, admin cannot forge authority action, service-level checks, unauthorised page access blocked |
+| Address search | parsing, pilot-area bounding, caching, error handling, switched-off mode (mocked service) |
+| Migration | old databases (admins table) upgrade without data loss |
+| UI | every page loads empty and with data for the right role; restricted pages block other roles; ML tab and risk column render |
 
 ## 9. Privacy, ethics and responsible design
 No names, emails or accounts. Photos re-encoded without metadata and renamed randomly. Public views and exports round coordinates to ~11 m
@@ -205,9 +219,10 @@ instead of showing an unproven prediction.
 
 ## Appendix A: how to reproduce every number
 ```bash
-python scripts/seed_demo_data.py --reset
-python scripts/train_model.py --synthetic        # writes docs/MODEL_CARD.md
-python scripts/run_analytics.py --synthetic
+CLEANSPOT_DATA_DIR=data_ref python scripts/seed_demo_data.py --reset --anchor-date 2026-06-30
+CLEANSPOT_DATA_DIR=data_ref python scripts/train_model.py --synthetic        # writes docs/MODEL_CARD.md
+CLEANSPOT_DATA_DIR=data_ref python scripts/run_analytics.py --synthetic
+python -c "from analytics import recurrence as R; print(R.evaluate_across_seeds().groupby('model').test_auc.agg(['mean','std']))"
 python -m pytest -q
 ```
 Notebooks: `notebooks/01_eda.ipynb`, `02_hotspot_clustering.ipynb`, `03_recurrence_model.ipynb`.
@@ -219,15 +234,15 @@ Notebooks: `notebooks/01_eda.ipynb`, `02_hotspot_clustering.ipynb`, `03_recurren
 | `config/settings.py` | every tunable number |
 | `db/schema.sql`, `connection.py`, `migrations.py` | database |
 | `db/repositories/` | SQL only (reports, feedback, admin, snapshots) |
-| `services/` | privacy, images, report rules, auth, admin actions, export, model-card writer |
+| `services/` | privacy, images, report rules, geocoding (address search), authentication, authorisation (RBAC), user admin, moderation, analytics operations, export, model-card writer |
 | `analytics/synthetic.py` | realistic synthetic world |
 | `analytics/quality.py`, `eda.py`, `trends.py` | data quality, EDA, trends |
 | `analytics/hotspots.py` | DBSCAN, tuning, validation |
 | `analytics/priority.py` | explainable score, confidence, sensitivity |
 | `analytics/recurrence.py` | recurrence model (features, dataset, split, training, evaluation) |
 | `analytics/pipeline.py` | cluster, score, store snapshot |
-| `ui/pages/` | the eight pages |
-| `scripts/` | seed, run analytics, train model, import CSV, create admin, export, git helper |
-| `tests/` | 90 tests |
+| `ui/pages/` | the eleven pages (public, staff and account) |
+| `scripts/` | seed, run analytics, train model, import CSV, create user / demo users, export, git helper |
+| `tests/` | 120+ tests |
 | `notebooks/` | EDA, clustering, model training |
-| `docs/` | this report, viva Q&A, data dictionary, model card, slide outline |
+| `docs/` | report, viva Q&A, user guide, demo guide, access-control design, data dictionary, model card, slide outline |

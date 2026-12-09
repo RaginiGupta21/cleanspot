@@ -42,10 +42,16 @@ def _hour_probs():
     return p / p.sum()
 
 
-def generate(n_days: int = 240, seed: int = 42, center=None, n_noise: int = 120, n_reporters: int = 60, n_sites: int = 24) -> dict:
+REFERENCE_NOW = pd.Timestamp("2026-06-30 12:00:00")   # fixed anchor used for every reproducible evaluation in the docs
+
+
+def generate(n_days: int = 240, seed: int = 42, center=None, n_noise: int = 120, n_reporters: int = 60, n_sites: int = 24,
+             now=None) -> dict:
+    """`now` anchors the timeline. None = the current time (demo data looks fresh); pass REFERENCE_NOW for exactly reproducible results."""
     rng = np.random.default_rng(seed)
     center = center or settings.MAP_CENTER
-    now = pd.Timestamp(timeutil.utcnow()).replace(second=0, microsecond=0, nanosecond=0)
+    now = pd.Timestamp(now) if now is not None else pd.Timestamp(timeutil.utcnow())
+    now = now.replace(second=0, microsecond=0, nanosecond=0)
     start = (now - pd.Timedelta(days=n_days)).normalize()
     hour_p = _hour_probs()
     rep_w = 1.0 / (np.arange(n_reporters) + 1) ** 0.8          # a few prolific reporters

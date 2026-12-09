@@ -11,7 +11,8 @@ Honest ML design, step by step:
   5. Compare simple baselines (including the priority score!) with Logistic Regression and Gradient Boosting.
   6. Choose the model by cross-validation on TRAIN only, evaluate once on the untouched TEST period.
   7. Report ROC-AUC, average precision, Brier score, calibration and permutation importance.
-  8. Save a model card. The UI only shows predictions if the model beats chance AND both baselines, and matches the data scope.
+  8. Save a model card. The UI only shows predictions if the model beats chance AND the best baseline by a clear margin
+   (0.03 AUC, because seed-to-seed noise is larger than small gaps), and matches the data scope.
 """
 from __future__ import annotations
 
@@ -195,8 +196,9 @@ def train_and_evaluate(ds: pd.DataFrame, meta: dict | None = None) -> tuple[obje
         importance=[dict(feature=f, importance=float(m), std=float(s)) for f, m, s in
                     sorted(zip(FEATURES, imp.importances_mean, imp.importances_std), key=lambda x: -x[1])],
         useful=bool(results[best]["test_auc"] is not None and results[best]["test_auc"] >= settings.RECURRENCE_MIN_USEFUL_AUC
-                    and results[best]["test_auc"] >= max(results["baseline_priority_score"]["test_auc"] or 0,
-                                                         results["baseline_recent_activity"]["test_auc"] or 0)),
+                    and results[best]["test_auc"] >= settings.RECURRENCE_MIN_MARGIN + max(
+                        results["baseline_priority_score"]["test_auc"] or 0, results["baseline_recent_activity"]["test_auc"] or 0)),
+        min_margin=settings.RECURRENCE_MIN_MARGIN,
         **(meta or {}))
     card["importance"].sort(key=lambda d: -d["importance"])
     return final, card
@@ -247,10 +249,10 @@ def train_from_db(include_synthetic: bool = False, persist: bool = True) -> tupl
 
 def evaluate_across_seeds(seeds=(101, 102, 103, 104, 105)) -> pd.DataFrame:
     """Robustness check on FRESH synthetic worlds (no database): train/test the same way on each seed."""
-    from analytics.synthetic import generate
+    from analytics.synthetic import REFERENCE_NOW, generate
     rows = []
     for sd in seeds:
-        g = generate(seed=sd)
+        g = generate(seed=sd, now=REFERENCE_NOW)
         ds = build_dataset(g["reports"], g["votes"])
         try:
             _, card = train_and_evaluate(ds)

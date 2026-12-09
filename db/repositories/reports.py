@@ -94,6 +94,12 @@ def count_all(conn, include_synthetic: bool) -> int:
                         (int(include_synthetic),)).fetchone()[0]
 
 
+def count_active(conn, include_synthetic: bool) -> int:
+    """Reports that take part in analytics (everything except rejected)."""
+    return conn.execute("SELECT COUNT(*) FROM reports WHERE status != 'rejected' AND (?=1 OR is_synthetic=0)",
+                        (int(include_synthetic),)).fetchone()[0]
+
+
 def delete_synthetic(conn):
     conn.execute("DELETE FROM reports WHERE is_synthetic=1")  # cascades to photos/feedback/history
     conn.execute("DELETE FROM analytics_runs WHERE include_synthetic=1")

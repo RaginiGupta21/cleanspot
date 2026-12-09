@@ -8,7 +8,7 @@ import pandas as pd
 
 from config import settings
 from db.connection import transaction
-from db.repositories import admin as admin_repo
+from db.repositories import authority as authority_repo
 from db.repositories import feedback as fb_repo
 from db.repositories import reports as repo
 from services import geo, image_service, privacy, timeutil
@@ -141,8 +141,16 @@ def report_detail(public_id: str, token: str | None = None) -> dict | None:
             "photos": [dict(p) for p in repo.get_photos(conn, rep["id"])],
             "history": [dict(h) for h in repo.get_history(conn, rep["id"])],
             "votes": fb_repo.vote_counts(conn, rep["id"]),
-            "authority": [{k: v for k, v in dict(a).items() if k != "logged_by"}
-                          for a in admin_repo.list_authority_responses(conn, rep["id"])],
+            "authority": [dict(a) for a in authority_repo.list_for_report(conn, rep["id"])],
             "my_vote": my_vote,
             "is_own": own,
         }
+
+
+def my_reports(identity_key: str) -> pd.DataFrame:
+    """Reports submitted under this identity key (a signed-in citizen's own reports)."""
+    me = privacy.hash_token(identity_key)
+    with transaction() as conn:
+        df = repo.fetch_reports_df(conn, include_synthetic=False)
+    df = df[df["reporter_hash"] == me].drop(columns=["reporter_hash"])
+    return df.reset_index(drop=True)

@@ -58,3 +58,16 @@ def test_quality_report_flags():
     q = quality.quality_report(_frame().assign(is_synthetic=1))
     assert {"check", "value", "status"} <= set(q["checks"].columns)
     assert quality.quality_report(_frame().iloc[0:0])["n_reports"] == 0
+
+
+def test_staleness_count_ignores_rejected_reports(tmp_db, monkeypatch):
+    """The 'newer reports' note on the Priority page must not count rejected reports as new."""
+    import sys
+    from db.repositories import reports as repo
+    from scripts.seed_demo_data import main as seed
+    monkeypatch.setattr(sys, "argv", ["seed"])
+    seed()
+    res = pipeline.run_pipeline(include_synthetic=True)
+    with transaction() as conn:
+        assert repo.count_active(conn, True) == res["meta"]["n_reports"]
+        assert repo.count_all(conn, True) > res["meta"]["n_reports"]   # rejected exist, so count_all would mislead

@@ -20,7 +20,7 @@ def to_markdown(c: dict) -> str:
           f"- **Examples:** {c['n_rows']} (train {c['n_train']}, test {c['n_test']}) from {c['n_snapshots']} snapshots (one every few days)",
           f"- **Positive rate:** train {c['positive_rate_train']:.0%}, test {c['positive_rate_test']:.0%}",
           f"- **Time split:** test snapshots after {c['split_cut'][:10]}; train snapshots end {c['horizon_days']} days earlier (gap prevents leakage)",
-          f"- **Selected model (by cross-validation on train):** `{c['best_model']}` · shown in the app: **{'yes' if c['useful'] else 'no (does not beat both simple baselines)'}**", "",
+          f"- **Selected model (by cross-validation on train):** `{c['best_model']}` · shown in the app: **{'yes' if c['useful'] else 'no (does not beat the best simple baseline by the required margin)'}**", "",
           "## Results on the untouched test period", "",
           "| Model | CV ROC-AUC (train) | Test ROC-AUC | Test avg. precision | Brier |", "|---|---|---|---|---|"]
     for name, r in c["results"].items():

@@ -33,6 +33,11 @@ def new_token() -> str:
     return secrets.token_urlsafe(24)
 
 
+def reporter_key(actor, guest_token: str) -> str:
+    """Identity key for rate limits and one-vote-per-report: stable for signed-in accounts, per-session for guests."""
+    return f"account:{actor.user_id}" if getattr(actor, "user_id", None) else guest_token
+
+
 def hash_token(token: str) -> str:
     return hmac.new(_salt(), token.encode("utf-8"), hashlib.sha256).hexdigest()
 

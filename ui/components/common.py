@@ -1,4 +1,4 @@
-"""Shared UI helpers: styling, badges, anonymous session token, disclaimers."""
+"""Shared UI helpers: badges, session identity and disclaimers."""
 from __future__ import annotations
 
 import html
@@ -7,25 +7,14 @@ import streamlit as st
 
 from config import settings
 from services import privacy
+from ui.components.auth_ui import current_actor
 
-LEVEL_COLORS = {"Critical": "#c0392b", "High": "#d9731a", "Medium": "#b8860b", "Low": "#2e8b57"}
-SEVERITY_COLORS = {1: "#2e8b57", 2: "#d4a017", 3: "#d9731a", 4: "#c0392b"}
-STATUS_COLORS = {"new": "#6c757d", "verified": "#2c6fbb", "resolved": "#2e8b57", "rejected": "#999999"}
+LEVEL_COLORS = {"Critical": "#b42318", "High": "#c2570c", "Medium": "#a16207", "Low": "#1a7f4b"}
+SEVERITY_COLORS = {1: "#1a7f4b", 2: "#c9a227", 3: "#c2570c", 4: "#b42318"}
+STATUS_COLORS = {"new": "#5f6b76", "verified": "#1d5fa8", "resolved": "#1a7f4b", "rejected": "#8a949e"}
 
 NO_ACTION_NOTE = ("Priority shows where community evidence suggests attention is needed. "
-                  "It does **not** mean any authority has been notified or has acted.")
-
-
-def inject_css() -> None:
-    st.markdown("""
-    <style>
-      .block-container {padding-top: 2rem; max-width: 1200px;}
-      .cs-badge {display:inline-block; padding:2px 10px; border-radius:999px; color:#fff;
-                 font-size:0.8rem; font-weight:600; letter-spacing:.2px;}
-      .cs-muted {color:#5b6b63; font-size:0.9rem;}
-      .cs-card {border:1px solid #d7e3db; border-radius:10px; padding:14px 16px; background:#f7fbf8;}
-      .cs-noaction {border-left:4px solid #8a9a92; padding:6px 12px; background:#f1f4f2; border-radius:4px;}
-    </style>""", unsafe_allow_html=True)
+                  "It does not mean any authority has been notified or has acted.")
 
 
 def badge(text: str, color: str) -> str:
@@ -41,10 +30,15 @@ def status_badge(status: str) -> str:
 
 
 def get_token() -> str:
-    """Anonymous per-session token. Only its salted hash is ever stored."""
+    """Anonymous per-session token for guests. Only its salted hash is ever stored."""
     if "anon_token" not in st.session_state:
         st.session_state["anon_token"] = privacy.new_token()
     return st.session_state["anon_token"]
+
+
+def identity_key() -> str:
+    """Stable key for signed-in accounts, per-session token for guests."""
+    return privacy.reporter_key(current_actor(), get_token())
 
 
 def include_synthetic() -> bool:
@@ -53,7 +47,7 @@ def include_synthetic() -> bool:
 
 def synthetic_banner() -> None:
     if include_synthetic():
-        st.warning("Demo mode: results include **synthetic** data, not real community reports.")
+        st.warning("Demo data is switched on: results include synthetic records, not real community reports.")
 
 
 def fmt_dt(value) -> str:

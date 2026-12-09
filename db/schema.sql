@@ -1,10 +1,32 @@
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE IF NOT EXISTS admins (
-  id            INTEGER PRIMARY KEY AUTOINCREMENT,
-  username      TEXT UNIQUE NOT NULL,
-  password_hash TEXT NOT NULL,
-  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+CREATE TABLE IF NOT EXISTS users (
+  id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+  username             TEXT UNIQUE NOT NULL COLLATE NOCASE,
+  password_hash        TEXT NOT NULL,
+  role                 TEXT NOT NULL CHECK (role IN ('citizen','analyst','authority','admin')),
+  display_name         TEXT,
+  organisation         TEXT,                 -- e.g. department or ward, shown beside authority responses
+  is_active            INTEGER NOT NULL DEFAULT 1,
+  must_change_password INTEGER NOT NULL DEFAULT 0,
+  recovery_hash        TEXT,                 -- hash of a one-time recovery code (no email needed)
+  failed_logins        INTEGER NOT NULL DEFAULT 0,
+  locked_until         TEXT,
+  created_by           INTEGER REFERENCES users(id),
+  created_at           TEXT NOT NULL DEFAULT (datetime('now')),
+  last_login_at        TEXT
+);
+
+-- Append-only record of security-relevant actions (who did what, when).
+CREATE TABLE IF NOT EXISTS audit_log (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_id   INTEGER,
+  actor_name TEXT,
+  actor_role TEXT,
+  action     TEXT NOT NULL,
+  target     TEXT,
+  detail     TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS reports (
@@ -56,7 +78,7 @@ CREATE TABLE IF NOT EXISTS status_history (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Authority action exists ONLY if an admin logs it with a reference.
+-- Authority action exists ONLY if a government account (or, for 'forwarded', a moderator) logs it with a reference.
 -- No row  =>  the UI says "No authority response recorded".
 CREATE TABLE IF NOT EXISTS authority_responses (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -64,7 +86,9 @@ CREATE TABLE IF NOT EXISTS authority_responses (
   response_type TEXT NOT NULL CHECK (response_type IN
                   ('forwarded','acknowledged','action_reported','cleared_confirmed')),
   reference     TEXT NOT NULL,
-  logged_by     INTEGER REFERENCES admins(id),
+  logged_by     INTEGER REFERENCES users(id),
+  actor_role    TEXT,                        -- snapshot, so history stays correct if the account changes
+  actor_org     TEXT,
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -117,3 +141,4 @@ CREATE INDEX IF NOT EXISTS idx_reports_reporter ON reports(reporter_hash, create
 CREATE INDEX IF NOT EXISTS idx_feedback_report  ON feedback(report_id);
 CREATE INDEX IF NOT EXISTS idx_photos_sha       ON report_photos(sha256);
 CREATE INDEX IF NOT EXISTS idx_hotspots_run     ON hotspots(run_id);
+CREATE INDEX IF NOT EXISTS idx_audit_time       ON audit_log(created_at);

@@ -22,8 +22,9 @@
 | report_photos | file name (random UUID), SHA-256 of original, kind before/after |
 | feedback | one changeable vote per anonymous reporter per report: still_there, also_seen, looks_cleaned, not_an_issue |
 | status_history | every status change with actor (system, community, admin) and note |
-| authority_responses | created only by an admin with a mandatory reference: forwarded, acknowledged, action_reported, cleared_confirmed |
-| admins | username and PBKDF2 password hash |
+| authority_responses | official responses with a mandatory reference: forwarded, acknowledged, action_reported, cleared_confirmed; stores who (user id), their role and organisation at the time |
+| users | accounts: username (case-insensitive unique), PBKDF2 password hash, role (citizen, analyst, authority, admin), display name, organisation, active flag, must-change-password flag, recovery-code hash, failed-login counter, lock time, created by, timestamps |
+| audit_log | append-only record of sensitive actions: actor id/name/role, action, target, detail, time |
 | analytics_runs | each run: algorithm, parameters, number of reports, clusters, noise ratio, silhouette |
 | hotspots | per run: cluster label (-1 = isolated), landmark label, centroid, radius, counts, trend, optional recurrence risk |
 | hotspot_members | which reports belong to which hotspot in a run |

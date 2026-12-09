@@ -97,3 +97,25 @@ RECURRENCE_MIN_HISTORY_DAYS = 28
 RECURRENCE_MIN_ROWS = 150         # refuse to train on less than this many examples
 RECURRENCE_MIN_PER_CLASS = 20
 RECURRENCE_MIN_USEFUL_AUC = 0.60  # below this the model is not shown in the UI
+RECURRENCE_MIN_MARGIN = 0.03      # must also beat the best baseline by this much (seed-to-seed AUC noise is ~0.04-0.08)
+
+# ------------------------------------------------------------ accounts & access control
+ROLES = ("citizen", "analyst", "authority", "admin")
+ROLE_LABELS = {"guest": "Guest", "citizen": "Citizen", "analyst": "Analyst",
+               "authority": "Government authority", "admin": "Administrator"}
+MIN_PASSWORD_LEN = {"citizen": 8, "analyst": 10, "authority": 10, "admin": 12}
+USERNAME_PATTERN = r"^[A-Za-z0-9_.-]{3,30}$"
+RESERVED_USERNAMES = {"admin", "administrator", "root", "system", "government", "authority", "analyst", "moderator", "cleanspot"}
+MAX_FAILED_LOGINS = 5
+LOCKOUT_MINUTES = 15
+SESSION_IDLE_MINUTES = 30
+
+# -------------------------------------------------------------- address search (geocoding)
+# "nominatim" = OpenStreetMap's free search service (needs internet). "off" disables address search.
+GEOCODER = os.getenv("CLEANSPOT_GEOCODER", "nominatim")
+GEOCODER_URL = os.getenv("CLEANSPOT_GEOCODER_URL", "https://nominatim.openstreetmap.org")
+GEOCODER_CONTACT = os.getenv("CLEANSPOT_CONTACT", "student-project")   # put your email or repo URL here
+GEOCODER_COUNTRY = os.getenv("CLEANSPOT_COUNTRY", "")                  # e.g. "in" to restrict to India
+GEOCODER_TIMEOUT_S = 6
+GEOCODER_MIN_INTERVAL_S = 1.1                                          # OSM usage policy: max 1 request/second
+GEOCODER_CACHE_MINUTES = 10

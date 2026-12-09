@@ -3,6 +3,7 @@ import pytest
 from config import settings
 from db.connection import transaction
 from services import admin_service, auth, privacy, report_service
+from services.rbac import PermissionDenied
 from services.report_service import ReportError
 from tests.conftest import make_png
 
@@ -77,31 +78,38 @@ def test_vote_is_changeable_not_duplicated(tmp_db):
     assert report_service.report_detail(pid)["votes"] == {"also_seen": 1}
 
 
-def test_authority_response_needs_reference_and_admin(tmp_db):
+def _actor(role, name=None, org=None):
+    from services.rbac import Actor
+    uid, _ = auth.create_user(name or f"{role}_user", "a-long-password-1", role, organisation=org)
+    return Actor(user_id=uid, username=name or f"{role}_user", role=role, organisation=org)
+
+
+def test_authority_response_needs_reference_and_authority_role(tmp_db):
     pid = _submit()
-    aid = auth.create_admin("moderator", "a-long-password")
+    officer = _actor("authority", org="Ward 5 Sanitation")
     with pytest.raises(ReportError):
-        admin_service.log_authority_response(pid, "acknowledged", " ", aid)
-    admin_service.log_authority_response(pid, "acknowledged", "Ticket #4821", aid)
+        admin_service.log_authority_response(officer, pid, "acknowledged", " ")
+    admin_service.log_authority_response(officer, pid, "acknowledged", "Ticket #4821")
     a = report_service.report_detail(pid)["authority"]
-    assert len(a) == 1 and a[0]["reference"] == "Ticket #4821"
+    assert len(a) == 1 and a[0]["reference"] == "Ticket #4821" and a[0]["actor_org"] == "Ward 5 Sanitation"
 
 
-def test_admin_status_workflow_enforced(tmp_db):
+def test_admin_cannot_forge_authority_action_but_can_record_forwarding(tmp_db):
     pid = _submit()
-    aid = auth.create_admin("moderator", "a-long-password")
-    admin_service.set_status(pid, "rejected", aid)
+    admin = _actor("admin")
+    for kind in ("acknowledged", "action_reported", "cleared_confirmed"):
+        with pytest.raises(PermissionDenied):
+            admin_service.log_authority_response(admin, pid, kind, "REF-1")
+    admin_service.log_authority_response(admin, pid, "forwarded", "email 3 Mar")
+    assert report_service.report_detail(pid)["authority"][0]["response_type"] == "forwarded"
+
+
+def test_admin_status_workflow_enforced_and_only_admin(tmp_db):
+    pid = _submit()
+    admin, analyst = _actor("admin"), _actor("analyst")
+    with pytest.raises(PermissionDenied):
+        admin_service.set_status(analyst, pid, "verified")
+    admin_service.set_status(admin, pid, "rejected")
     with pytest.raises(ReportError):
-        admin_service.set_status(pid, "resolved", aid)
+        admin_service.set_status(admin, pid, "resolved")
     assert report_service.report_detail(pid) is None  # rejected reports are hidden publicly
-
-
-def test_auth(tmp_db):
-    auth.create_admin("moderator", "a-long-password")
-    assert auth.authenticate("moderator", "a-long-password")
-    assert auth.authenticate("moderator", "wrong") is None
-    assert auth.authenticate("nobody", "a-long-password") is None
-    with pytest.raises(ValueError):
-        auth.create_admin("ab", "a-long-password")
-    with pytest.raises(ValueError):
-        auth.create_admin("moderator2", "short")

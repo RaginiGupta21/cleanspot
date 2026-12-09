@@ -8,5 +8,8 @@ font = "sans serif"
 [server]
 maxUploadSize = 6
 
+[client]
+toolbarMode = "minimal"
+
 [browser]
 gatherUsageStats = false
