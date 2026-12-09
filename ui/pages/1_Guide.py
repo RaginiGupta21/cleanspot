@@ -11,6 +11,8 @@ page_header("How to use CleanSpot", "A short guide for first-time visitors, with
 callout("CleanSpot is a community evidence tool. It is not an official complaint channel, and submitting a report does not "
         "notify any authority. What it does: collect reports, find hotspots and rank where attention is needed.", "neutral")
 
+callout("Prefer to be shown? Press \"Take the guided tour\" in the sidebar. It highlights the boxes to click, one step at a time, and appears automatically the first time you open each page. It stores only a small \"seen\" flag in your browser.", "ok")
+
 st.markdown("### Quick start: report a problem in three steps")
 cards([("Find the place", "Type an address or landmark, or click the map, or paste coordinates."),
        ("Describe it", "Choose a category and severity. Add a photo if you can. Tick the consent box."),

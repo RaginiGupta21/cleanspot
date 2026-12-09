@@ -3,7 +3,7 @@ import streamlit as st
 from config import settings
 from services import auth, report_service
 from services.rbac import can
-from ui.components import common
+from ui.components import common, tour
 from ui.components.auth_ui import current_actor, sign_in, sign_out
 from ui.components.layout import callout, footer, page_header
 
@@ -65,6 +65,7 @@ if not actor.is_guest:
     st.stop()
 
 # ----------------------------------------------------------------- guest
+tour.render("account-guest", tour.ACCOUNT_GUEST_STEPS)
 tab_in, tab_new, tab_forgot = st.tabs(["Sign in", "Create citizen account", "Forgot password"])
 with tab_in:
     st.caption("Citizens, government staff, analysts and administrators all sign in here. You will see only what your role allows.")

@@ -80,9 +80,9 @@ h2{ font-weight:650; } h3{ font-weight:620; }
 .stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"]{ background:var(--cs-primary); border-color:var(--cs-primary); }
 .stButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primary"]:hover{ background:var(--cs-primary-dark); border-color:var(--cs-primary-dark); }
 [data-baseweb="input"], [data-baseweb="select"] > div, textarea{ border-radius:10px !important; }
-.stTabs [data-baseweb="tab-list"]{ gap:4px; border-bottom:1px solid var(--cs-line); }
-.stTabs [data-baseweb="tab"]{ padding:10px 16px; font-weight:600; color:var(--cs-muted); }
-.stTabs [aria-selected="true"]{ color:var(--cs-primary-dark); }
+[role="tablist"]{ gap:4px; border-bottom:1px solid var(--cs-line); }
+[role="tab"]{ padding:10px 16px; font-weight:600; color:var(--cs-muted); }
+[role="tab"][aria-selected="true"]{ color:var(--cs-primary-dark); }
 [data-testid="stExpander"]{ background:#fff; border:1px solid var(--cs-line); border-radius:12px; }
 [data-testid="stDataFrame"]{ border:1px solid var(--cs-line); border-radius:12px; overflow:hidden; }
 [data-testid="stForm"]{ background:#fff; border:1px solid var(--cs-line); border-radius:14px; padding:18px; }

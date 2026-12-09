@@ -6,7 +6,7 @@ from db.repositories import authority as authority_repo
 from db.repositories import snapshots
 from services import report_service
 from services.rbac import can
-from ui.components import common
+from ui.components import common, tour
 from ui.components.auth_ui import current_actor
 from ui.components.layout import callout, cards, footer, link, page_header
 
@@ -16,6 +16,7 @@ page_header("Keep your neighbourhood clean, with evidence",
             "Report garbage build-up, overflowing bins and illegal dumping. CleanSpot groups reports into hotspots and ranks "
             "where attention is needed most.", eyebrow="Community cleanliness intelligence")
 common.synthetic_banner()
+tour.render(f"home-{actor.role}", tour.home_steps(actor))
 if "notice" in st.session_state:
     st.info(st.session_state.pop("notice"))
 
