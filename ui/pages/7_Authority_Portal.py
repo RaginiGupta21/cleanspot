@@ -9,7 +9,7 @@ from db.repositories import snapshots
 from services import admin_service
 from services.report_service import ReportError
 from services.rbac import PermissionDenied
-from ui.components import common
+from ui.components import common, tour
 from ui.components.auth_ui import guard
 from ui.components.layout import callout, footer, page_header
 
@@ -18,6 +18,7 @@ page_header("Authority portal", f"Signed in for {actor.organisation or 'your org
             eyebrow="Government")
 syn = common.include_synthetic()
 common.synthetic_banner()
+tour.render("authority", tour.AUTHORITY_STEPS)
 callout("Only record what has actually happened, and always include a reference. Your response becomes public on the report, "
         "shown under your organisation's name.", "warn")
 
