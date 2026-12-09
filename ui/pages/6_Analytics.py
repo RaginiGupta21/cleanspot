@@ -10,7 +10,7 @@ from db.repositories import reports as repo
 from analytics.pipeline import run_pipeline
 from services import analytics_service
 from services.rbac import PermissionDenied, can
-from ui.components import common
+from ui.components import common, tour
 from ui.components.auth_ui import guard
 from ui.components.layout import footer, page_header
 
@@ -18,6 +18,7 @@ actor = guard("analytics.view", "Analytics is available to analyst, government a
 page_header("Analytics", "Exploration, hotspot detection, model results and data quality.", eyebrow="Insights")
 syn = common.include_synthetic()
 common.synthetic_banner()
+tour.render("analytics", tour.ANALYTICS_STEPS)
 
 with transaction() as conn:
     df = repo.fetch_reports_df(conn, syn)
