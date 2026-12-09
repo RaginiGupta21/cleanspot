@@ -19,6 +19,7 @@ government staff, analysts and administrators, and without ever implying that an
 | Authority portal (government) | Priority queue; record official responses with a mandatory reference |
 | Administration (admin) | Moderation, forwarding record, user management, audit log |
 | How it works | In-app guide for first-time users, with a section per role |
+| Guided tour | On first use of each page the screen is dimmed and the box to click is highlighted, step by step; replay any time from the sidebar |
 
 ## Who can do what
 Guests and citizens report and confirm. **Analysts** analyse and export. **Government accounts** record official responses.

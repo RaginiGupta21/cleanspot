@@ -2,6 +2,14 @@
 
 For first-time visitors. The same content is inside the app under **How it works**.
 
+## Guided tour (shown automatically on first use)
+The first time you open each page, CleanSpot dims the screen and **highlights the box to click**, with a short explanation and
+*Next / Back / Skip* buttons. Each page has its own short tour (Home 6 to 9 steps depending on your role, Report 6, others 2 to 3).
+- Press **Take the guided tour** in the sidebar to replay the tour for the page you are on.
+- Press **Don't show tours** in the tour card to switch them all off.
+- Keyboard: Enter or right arrow = next, left arrow = back, Escape = skip.
+- The browser remembers which tours you finished (a small flag in local storage; no personal data). Clearing site data shows them again.
+
 ## What CleanSpot is
 A community tool for reporting garbage problems and seeing where attention is needed most. Residents report; the system groups nearby
 reports into hotspots and ranks them with a transparent score.

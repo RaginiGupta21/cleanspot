@@ -28,6 +28,9 @@ search needs internet" and use the map tab; or start the app with `CLEANSPOT_GEO
 (it signs you out); use the sidebar links.
 
 ## 1. The problem and the home page (1 minute)
+**First-use tour:** in a fresh browser the spotlight tour starts by itself on Home. Let it run for two or three steps to show examiners the
+onboarding, then press *Skip*. To show it again: press **Take the guided tour** in the sidebar, or clear the site's data in the browser.
+
 Open **Home**. Say: "Complaints are scattered, nobody sees which places matter most, and silence is often mistaken for action."
 Point to the four counters and the note about official responses: "No record means none is known, not that none happened."
 
@@ -82,3 +85,5 @@ Limitations: synthetic data only so far, expert weights, reporting bias, session
 | Admin page not visible | You are not signed in as an administrator |
 | Model training tab empty | Run `python scripts/train_model.py --synthetic` |
 | Locked out | Wait 15 minutes, or ask an administrator to reset the password |
+| Tour does not appear | It was already shown in this browser. Press "Take the guided tour" in the sidebar |
+| Tour keeps appearing | Press "Don't show tours" on the tour card |

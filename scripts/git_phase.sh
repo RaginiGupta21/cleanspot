@@ -24,7 +24,7 @@ case "$phase" in
   2)  files=(services/timeutil.py services/privacy.py services/image_service.py services/status_workflow.py
              services/report_service.py services/rbac.py services/auth.py services/geocoding.py
              ui/__init__.py ui/components app.py ui/pages/2_Report_Issue.py ui/pages/10_Account.py
-             tests/test_privacy.py tests/test_image_service.py tests/test_rbac.py tests/test_geocoding.py)
+             tests/test_privacy.py tests/test_image_service.py tests/test_rbac.py tests/test_geocoding.py tests/test_tour.py)
       msg="Phase 2: report submission with address search, accounts, role-based access control and professional theme" ;;
   3)  files=(ui/pages/3_Issue_Tracker.py tests/test_workflow.py)
       msg="Phase 3: issue tracker, community feedback and status timeline" ;;

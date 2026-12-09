@@ -11,6 +11,7 @@ from db.migrations import init_db
 from db.repositories import reports as report_repo
 from services.rbac import can
 from ui.components.auth_ui import current_actor, sign_out
+from ui.components import tour
 from ui.components.theme import apply_theme
 
 st.set_page_config(page_title=f"{settings.APP_NAME} | Community cleanliness intelligence",
@@ -74,6 +75,8 @@ with st.sidebar:
     else:
         st.markdown('<div class="cs-user"><div class="n">Browsing as guest</div><div class="r">You can report without an account</div></div>',
                     unsafe_allow_html=True)
+    st.button("Take the guided tour", key="sb_tour", on_click=tour.request_replay, width="stretch", icon=":material/help:",
+              help="Highlights the main boxes to click on this page.")
     with transaction() as _conn:
         _has_syn = report_repo.count_synthetic(_conn) > 0
         _n_real = report_repo.count_all(_conn, False)
