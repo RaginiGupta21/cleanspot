@@ -4,13 +4,14 @@ import streamlit as st
 from config import settings
 from services import image_service, report_service
 from services.rbac import can
-from ui.components import common
+from ui.components import common, tour
 from ui.components.auth_ui import current_actor
 from ui.components.layout import callout, footer, page_header
 
 actor = current_actor()
 page_header("Issue tracker", "Search reports, follow their status and confirm problems you have seen.", eyebrow="Community")
 common.synthetic_banner()
+tour.render("tracker", tour.TRACKER_STEPS)
 token = common.identity_key()
 df = report_service.public_reports(common.include_synthetic())
 

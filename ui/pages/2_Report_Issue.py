@@ -3,13 +3,14 @@ import streamlit as st
 from config import settings
 from services import report_service
 from services.rbac import can
-from ui.components import common, location_picker
+from ui.components import common, location_picker, tour
 from ui.components.auth_ui import current_actor
 from ui.components.layout import callout, footer, page_header
 
 actor = current_actor()
 page_header("Report a cleanliness issue", "It takes about a minute. No account is needed.", eyebrow="Community")
 common.synthetic_banner()
+tour.render("report", tour.REPORT_STEPS)
 
 if not can(actor, "report.create"):
     callout("Staff accounts cannot submit community reports. This keeps community evidence separate from institutional action. "

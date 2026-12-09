@@ -6,12 +6,13 @@ from config import settings
 from db.connection import transaction
 from db.repositories import snapshots
 from services import report_service
-from ui.components import common, maps
+from ui.components import common, maps, tour
 from ui.components.layout import footer, page_header
 
 page_header("Cleanliness map", "Every report on one map. Dot colour shows severity; circles show priority hotspots.", eyebrow="Community")
 syn = common.include_synthetic()
 common.synthetic_banner()
+tour.render("map", tour.MAP_STEPS)
 df = report_service.public_reports(syn)
 if df.empty:
     st.info("No reports to show yet.")
