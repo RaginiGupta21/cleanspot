@@ -55,3 +55,22 @@ def test_home_tour_is_role_aware():
 def test_tour_keys_differ_per_role_so_each_role_sees_its_own_tour():
     keys = {f"home-{r}" for r in ("guest", "citizen", "analyst", "authority", "admin")}
     assert len(keys) == 5
+
+
+def test_flash_message_survives_a_rerun():
+    """Confirmation messages are queued in session state, shown once at the next page header, then cleared."""
+    from streamlit.testing.v1 import AppTest
+    script = """
+import streamlit as st
+from ui.components.layout import flash, page_header
+if st.session_state.get("first", True):
+    st.session_state["first"] = False
+    flash("Saved it", "ok")
+    st.rerun()
+page_header("T")
+"""
+    at = AppTest.from_string(script, default_timeout=20).run()
+    assert not at.exception
+    assert any("Saved it" in m.value for m in at.markdown)
+    at.run()
+    assert not any("Saved it" in m.value for m in at.markdown)       # shown once only

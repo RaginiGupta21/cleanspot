@@ -81,3 +81,23 @@ def test_pages_block_unauthorised_roles(tmp_db, page, role):
     assert not at.exception, at.exception
     assert at.error or at.warning or at.markdown          # a message is shown
     assert not at.tabs or page == "2_Report_Issue.py" and not at.tabs   # no restricted content (tabs) rendered
+
+
+def test_tracker_search_finds_resolved_reports(tmp_db):
+    """Searching by reference must find a report even if it is resolved (the default filter hides resolved reports)."""
+    from config import settings
+    from db.connection import transaction
+    from db.repositories import reports as repo
+    with transaction() as conn:
+        rid = repo.insert_report(conn, public_id="CS-DONE22", category="other", description=None, severity=2,
+                                 latitude=settings.MAP_CENTER[0], longitude=settings.MAP_CENTER[1], location_label="Old gate",
+                                 reporter_hash="h", status="resolved", resolution_source="community")
+        repo.add_status_history(conn, rid, None, "new", "system")
+    at = AppTest.from_file(str(ROOT / "ui" / "pages" / "3_Issue_Tracker.py"), default_timeout=60)
+    at.session_state["actor"] = Actor(None, "guest", "guest")
+    at.run()
+    assert not at.exception, at.exception
+    assert len(at.dataframe[0].value) == 0                          # default filter: open reports only
+    at.text_input[0].set_value("CS-DONE22").run()
+    assert not at.exception, at.exception
+    assert list(at.dataframe[0].value["ID"]) == ["CS-DONE22"]       # search ignores the status filter
