@@ -1,23 +1,63 @@
-# Runtime data: never commit user photos, DB or the privacy salt
+# ============================================================================
+# CleanSpot .gitignore
+# Rule of thumb: commit source code, tests, docs and config TEMPLATES.
+# Never commit data, secrets, generated files or anything specific to your machine.
+# ============================================================================
+
+# --- Runtime data: database, uploaded photos, privacy salt, trained models, exports ---
 data/
+data_*/
 *.db
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite3
 .salt
+uploads/
+exports/
 
-# Python
-__pycache__/
-*.pyc
+# --- Generated test material ---
+sample_photos/
+
+# --- Secrets and credentials ---
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+*.p12
+*.pfx
+
+# --- Python environments and caches ---
 .venv/
 venv/
+env/
+__pycache__/
+*.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# --- Notebooks ---
 .ipynb_checkpoints/
 
-# Secrets / OS
-.env
-.streamlit/secrets.toml
+# --- Editors and operating system ---
+.idea/
+.vscode/
+*.swp
 .DS_Store
+Thumbs.db
 
-# Optional separate folder for imported public records
-data_public/
-sample_photos/
+# --- Logs and packaged copies ---
+*.log
+nohup.out
+*.zip
+*.tar
+*.tar.gz
+*.7z
