@@ -8,7 +8,7 @@ from services import admin_service, image_service, report_service, user_service
 from services.rbac import PermissionDenied
 from ui.components import common, tour
 from ui.components.auth_ui import guard
-from ui.components.layout import callout, footer, page_header
+from ui.components.layout import callout, flash, footer, page_header
 
 actor = guard("report.moderate", "Administration is for administrator accounts only.")
 page_header("Administration", "Moderate reports, manage accounts and review the audit log.", eyebrow="Administrator")
@@ -37,6 +37,7 @@ with tab_mod:
                 if col.button(label, key=f"{status}_{r.public_id}"):
                     try:
                         admin_service.set_status(actor, r.public_id, status, note)
+                        flash(f"{r.public_id} is now {settings.STATUS_LABELS[status].lower()}.")
                         st.rerun()
                     except (report_service.ReportError, PermissionDenied) as exc:
                         st.error(str(exc))
@@ -100,6 +101,7 @@ with tab_users:
         t = next(u for u in users if u["id"] == target)
         try:
             user_service.set_active(actor, target, not bool(t["is_active"]))
+            flash(f"{t['username']} is now {'inactive' if t['is_active'] else 'active'}.")
             st.rerun()
         except (ValueError, PermissionDenied) as exc:
             st.error(str(exc))
