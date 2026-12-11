@@ -1,5 +1,7 @@
 # Demo guide (for your viva or presentation)
 
+Want to **create your own records and test everything yourself** instead? Follow `docs/HANDS_ON_WALKTHROUGH.md` (from scratch, with expected results).
+
 A 10-minute walkthrough that shows every role, with what to say and what you should see.
 
 ## 0. Setup (once, about 3 minutes)

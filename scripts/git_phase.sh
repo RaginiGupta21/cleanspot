@@ -31,7 +31,7 @@ case "$phase" in
   4)  files=(ui/pages/4_Cleanliness_Map.py)
       msg="Phase 4: interactive cleanliness map with clusters and heatmap" ;;
   5)  files=(analytics/__init__.py analytics/quality.py analytics/eda.py analytics/trends.py analytics/synthetic.py
-             scripts/__init__.py scripts/seed_demo_data.py ui/pages/0_Home.py ui/pages/1_Guide.py notebooks/01_eda.ipynb)
+             scripts/__init__.py scripts/seed_demo_data.py scripts/make_sample_photos.py ui/pages/0_Home.py ui/pages/1_Guide.py notebooks/01_eda.ipynb tests/test_sample_photos.py)
       msg="Phase 5: data quality, EDA, trends, realistic flagged synthetic data, home page and user guide" ;;
   6)  files=(analytics/hotspots.py tests/test_hotspots.py notebooks/02_hotspot_clustering.ipynb)
       msg="Phase 6: DBSCAN hotspot detection with tuning and planted-cluster validation" ;;
