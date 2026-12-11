@@ -11,7 +11,7 @@ from services.report_service import ReportError
 from services.rbac import PermissionDenied
 from ui.components import common, tour
 from ui.components.auth_ui import guard
-from ui.components.layout import callout, footer, page_header
+from ui.components.layout import callout, flash, footer, page_header
 
 actor = guard("authority.respond", "The authority portal is for government accounts only.")
 page_header("Authority portal", f"Signed in for {actor.organisation or 'your organisation'}. Review priorities and record official responses.",
@@ -55,7 +55,7 @@ else:
         if go:
             try:
                 n = admin_service.log_authority_response(actor, chosen, rtype, ref)
-                st.success(f"Recorded for {n} report(s) under {actor.organisation or actor.label}.")
+                flash(f"Response recorded for {n} report(s) under {actor.organisation or actor.label}. It is now visible on those reports.")
                 st.rerun()
             except (ReportError, PermissionDenied) as exc:
                 st.error(str(exc))

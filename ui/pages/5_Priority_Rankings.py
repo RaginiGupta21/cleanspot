@@ -28,7 +28,7 @@ with transaction() as conn:
 
 new_since = total_now - run["n_reports"]
 st.caption(f"Snapshot computed {run['run_at']} UTC from {run['n_reports']} reports "
-           f"({run['n_clusters']} clusters, {run['noise_ratio']:.0%} isolated). "
+           f"({run['n_clusters']} cluster{'s' if run['n_clusters'] != 1 else ''}, {run['noise_ratio']:.0%} isolated). "
            + (f"{new_since} newer report(s) are not included until a moderator refreshes it." if new_since > 0 else ""))
 if ranked.empty:
     st.info("No open reports to rank.")
