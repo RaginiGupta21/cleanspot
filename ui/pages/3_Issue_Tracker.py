@@ -6,7 +6,7 @@ from services import image_service, report_service
 from services.rbac import can
 from ui.components import common, tour
 from ui.components.auth_ui import current_actor
-from ui.components.layout import callout, footer, page_header
+from ui.components.layout import callout, flash, footer, page_header
 
 actor = current_actor()
 page_header("Issue tracker", "Search reports, follow their status and confirm problems you have seen.", eyebrow="Community")
@@ -27,7 +27,8 @@ sevs = f3.multiselect("Severity", list(settings.SEVERITY_LABELS), format_func=la
 text = f4.text_input("Search ID or landmark")
 
 v = df.copy()
-if statuses:
+searching = bool(text.strip())
+if statuses and not searching:                       # a search looks across ALL statuses so a resolved report can still be found
     v = v[v["status"].isin(statuses)]
 if cats:
     v = v[v["category"].isin(cats)]
@@ -39,7 +40,7 @@ if text.strip():
           v["location_label"].fillna("").str.lower().str.contains(t, regex=False)]
 v = v.sort_values("created_at", ascending=False).reset_index(drop=True)
 
-st.caption(f"{len(v)} report(s). Select a row to see details.")
+st.caption(f"{len(v)} report(s). Select a row to see details." + (" Searching shows reports of any status." if searching else ""))
 table = pd.DataFrame({
     "ID": v["public_id"], "Category": v["category"].map(settings.CATEGORIES),
     "Severity": v["severity"].map(settings.SEVERITY_LABELS), "Status": v["status"].map(settings.STATUS_LABELS),
@@ -98,7 +99,7 @@ if chosen:
                 for i, (k, lab) in enumerate(settings.FEEDBACK_LABELS.items()):
                     if cols[i % 2].button(lab, key=f"vote_{k}_{chosen}", width="stretch"):
                         try:
-                            st.toast(report_service.cast_vote(token, chosen, k))
+                            flash(report_service.cast_vote(token, chosen, k))
                             st.rerun()
                         except report_service.ReportError as exc:
                             st.error(str(exc))

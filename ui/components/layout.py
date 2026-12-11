@@ -6,10 +6,22 @@ import html
 import streamlit as st
 
 
+def flash(text: str, kind: str = "ok") -> None:
+    """Queue a confirmation message that survives the st.rerun() that usually follows an action."""
+    st.session_state["_flash"] = (kind, text)
+
+
+def _show_flash() -> None:
+    item = st.session_state.pop("_flash", None)
+    if item:
+        callout(item[1], item[0])
+
+
 def page_header(title: str, subtitle: str = "", eyebrow: str = "") -> None:
     eb = f'<div class="eyebrow">{html.escape(eyebrow)}</div>' if eyebrow else ""
     sub = f"<p>{html.escape(subtitle)}</p>" if subtitle else ""
     st.markdown(f'<div class="cs-hero">{eb}<h1>{html.escape(title)}</h1>{sub}</div>', unsafe_allow_html=True)
+    _show_flash()
 
 
 def callout(text: str, kind: str = "info", escape: bool = True) -> None:
