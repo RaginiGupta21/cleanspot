@@ -17,7 +17,7 @@ case "$phase" in
     git init -b main
     echo "Repository initialised. Add your remote:  git remote add origin <your-github-url>"
     exit 0 ;;
-  0)  files=(.gitignore requirements.txt pytest.ini .streamlit config assets README.md)
+  0)  files=(.gitignore .env.example requirements.txt pytest.ini .streamlit config assets README.md)
       msg="Phase 0: project skeleton, configuration, theme and brand assets" ;;
   1)  files=(db services/__init__.py services/geo.py tests/__init__.py tests/conftest.py tests/test_db.py tests/test_migration.py)
       msg="Phase 1: SQLite schema with users and audit log, migrations and repositories with tests" ;;
@@ -48,10 +48,16 @@ case "$phase" in
              scripts/create_user.py scripts/create_admin.py scripts/create_demo_users.py scripts/export_dataset.py
              scripts/import_csv.py tests/test_auth.py tests/test_report_service.py tests/test_import.py)
       msg="Phase 11: authority portal, administration, user management, audit log and public-data importer" ;;
-  12) files=(ui/pages/9_Methodology.py tests/test_ui_smoke.py docs scripts/git_phase.sh README.md)
+  12) files=(ui/pages/9_Methodology.py tests/test_ui_smoke.py tests/test_push_check.py docs scripts/git_phase.sh scripts/check_before_push.py README.md)
       msg="Phase 12: methodology page, UI tests and project documentation" ;;
   *)  echo "Usage: $0 {init|0..12}"; exit 1 ;;
 esac
 
 git add "${files[@]}"
+# Safety net: refuse to commit anything that must never reach GitHub (data, secrets, caches, archives ...)
+if [ -f scripts/check_before_push.py ] && ! python scripts/check_before_push.py --staged; then
+  git reset -q
+  echo "Commit cancelled. Fix the problems above and run this phase again."
+  exit 1
+fi
 git commit -m "$msg" || echo "Nothing new to commit for this phase."
