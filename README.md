@@ -6,8 +6,6 @@ government staff, analysts and administrators, and without ever implying that an
 
 > BSc Data Science portfolio project. Python, Streamlit, SQLite, Pandas, NumPy, scikit-learn, Plotly, Folium.
 
-<!-- Add screenshots to docs/img/ and link them here -->
-
 ## Features
 | Area | What it does |
 |---|---|
@@ -34,7 +32,7 @@ pip install -r requirements.txt
 python scripts/create_user.py <username> --role admin   # first administrator (password is prompted, 12+ characters)
 streamlit run app.py
 ```
-For a ready-made demo with fake data and one account per role, follow `docs/DEMO_GUIDE.md`:
+For a ready-made demo with synthetic data and one account per role (local use only):
 ```bash
 python scripts/seed_demo_data.py --reset && python scripts/create_demo_users.py
 python scripts/train_model.py --synthetic && python scripts/run_analytics.py --synthetic
@@ -68,23 +66,17 @@ No names or emails. Guests are identified only by a salted hash of a session tok
 Photos are re-encoded without metadata and renamed. Public views and exports round coordinates (about 11 m) and never include reporter identifiers.
 Emails and phone numbers in free text are masked. Runtime data (`data/`) is git-ignored.
 
-## Documentation (for your report and viva)
+## Documentation
 | File | Content |
 |---|---|
-| `docs/HANDS_ON_WALKTHROUGH.md` | **start here to test it yourself**: 60-minute from-scratch exercise that creates every kind of record, with expected results and screenshots |
-| `docs/GITHUB_GUIDE.md` | what to push and what never to push, pre-push checks, what to do after a mistake |
-| `docs/USER_GUIDE.md` | step-by-step guide for every kind of user |
-| `docs/DEMO_GUIDE.md` | 10-minute scripted demo with demo accounts |
+| `docs/PROJECT_REPORT.md` | methods, worked example, results, testing, limitations |
 | `docs/ACCESS_CONTROL.md` | authentication, authorisation, permission matrix, threats |
-| `docs/PROJECT_REPORT.md` | full report with methods, worked example, results, testing, limitations |
-| `docs/VIVA_QA.md` | 50+ likely questions with answers |
-| `docs/DATA_DICTIONARY.md` | tables, columns, ML features |
-| `docs/MODEL_CARD.md` | auto-generated ML results |
-| `docs/PRESENTATION_OUTLINE.md` | slide outline and demo script |
+| `docs/DATA_DICTIONARY.md` | tables, columns and ML features |
+| `docs/MODEL_CARD.md` | results of the recurrence model (synthetic data) |
 
 ## Tests
 ```bash
-python -m pytest -q      # 120+ tests: database, privacy, images, rules, DBSCAN, scoring, ML leakage, authentication, authorisation, geocoding, migration, UI
+python -m pytest -q      # 140+ tests: database, privacy, images, rules, DBSCAN, scoring, ML leakage, authentication, authorisation, geocoding, migration, UI
 ```
 
 ## Real data
@@ -98,11 +90,3 @@ Sessions are per browser tab (a refresh signs you out). For production put the a
 ## Limitations
 Weights are expert judgement. Reporting is uneven across areas. Anonymous guest tokens are per session. No multi-factor authentication or email verification.
 The map and address search load from the internet. Address search depends on a third-party service. SQLite suits a pilot, not a city.
-
-## What must never be pushed to GitHub
-Data and secrets stay local: any `data/` or `data_*/` folder, `*.db` files, `.salt`, `uploads/`, `exports/`, `.env` and key files,
-`.streamlit/secrets.toml`, virtual environments, caches, editor settings, logs and `.zip` copies. The `.gitignore` covers all of these,
-`scripts/check_before_push.py` verifies it, and `scripts/git_phase.sh` runs that check before every commit. Full list and reasons: `docs/GITHUB_GUIDE.md`.
-
-## Git workflow
-`./scripts/git_phase.sh init`, then run phases `0` to `12` on separate days, pushing after each.
