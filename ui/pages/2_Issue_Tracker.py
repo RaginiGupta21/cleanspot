@@ -97,5 +97,4 @@ if chosen:
     st.markdown("**Timeline**")
     for h in d["history"]:
         who = {"system": "System", "community": "Community", "admin": "Moderator"}[h["actor"]]
-        arrow = f"{h['old_status']} → {h['new_status']}" if h["old_status"] else h["new_status"]
-        st.markdown(f"- `{h['created_at']} UTC` **{who}**: {arrow}" + (f" — {h['note']}" if h["note"] else ""))
+        arrow = f"{h['old_status']} to {h['new_status']}" if h["old_status"] else h["new_status"]
