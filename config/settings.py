@@ -119,3 +119,19 @@ GEOCODER_COUNTRY = os.getenv("CLEANSPOT_COUNTRY", "")                  # e.g. "i
 GEOCODER_TIMEOUT_S = 6
 GEOCODER_MIN_INTERVAL_S = 1.1                                          # OSM usage policy: max 1 request/second
 GEOCODER_CACHE_MINUTES = 10
+
+# ------------------------------------------------------------------ deployment
+def _flag(name: str) -> bool:
+    return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
+# Public demo mode (for Streamlit Community Cloud): seeds clearly-labelled synthetic data and public demo accounts on first start,
+# switches photo upload off, and shows a notice. Never combine with CLEANSPOT_ENV=production.
+DEMO_MODE = _flag("CLEANSPOT_DEMO")
+ENVIRONMENT = os.getenv("CLEANSPOT_ENV", "development").strip().lower()
+DEMO_DAYS = int(os.getenv("CLEANSPOT_DEMO_DAYS", "180"))
+DEMO_SITES = int(os.getenv("CLEANSPOT_DEMO_SITES", "18"))
+
+# First administrator for hosts without a terminal (set in the host's secrets, never in the repository).
+BOOTSTRAP_ADMIN_USER = os.getenv("CLEANSPOT_ADMIN_USER", "").strip()
+BOOTSTRAP_ADMIN_PASSWORD = os.getenv("CLEANSPOT_ADMIN_PASSWORD", "")

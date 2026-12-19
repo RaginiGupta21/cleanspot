@@ -5,10 +5,15 @@ import html
 
 import streamlit as st
 
+from config.secrets_bridge import apply_streamlit_secrets
+
+apply_streamlit_secrets()                      # hosted secrets -> environment variables, BEFORE settings is imported
+
 from config import settings
 from db.connection import transaction
 from db.migrations import init_db
 from db.repositories import reports as report_repo
+from services import demo_data
 from services.rbac import can
 from ui.components.auth_ui import current_actor, sign_out
 from ui.components import tour
@@ -18,9 +23,13 @@ st.set_page_config(page_title=f"{settings.APP_NAME} | Community cleanliness inte
                    page_icon=str(settings.BASE_DIR / "assets" / "favicon.png"), layout="wide")
 
 
-@st.cache_resource
+@st.cache_resource(show_spinner="Preparing CleanSpot for its first start. This takes a moment...")
 def _bootstrap() -> bool:
+    """Runs once per server start: create the database, the first administrator (if configured), and the demo data (demo mode only)."""
     init_db()
+    demo_data.ensure_bootstrap_admin()
+    demo_data.ensure_demo_environment()
+    demo_data.start_background_training()
     return True
 
 
@@ -80,8 +89,10 @@ with st.sidebar:
     with transaction() as _conn:
         _has_syn = report_repo.count_synthetic(_conn) > 0
         _n_real = report_repo.count_all(_conn, False)
-    if _has_syn and _n_real == 0:
-        st.session_state.setdefault("include_synthetic", True)      # a demo-only database opens in demo mode
+    if _has_syn and (_n_real == 0 or settings.DEMO_MODE):
+        st.session_state.setdefault("include_synthetic", True)      # a demo-only database (or a public demo) opens with demo data on
+    if settings.DEMO_MODE:
+        st.caption("Public demo. Data is synthetic or temporary and resets when the app restarts. Please do not enter personal information.")
     if _has_syn:
         st.toggle("Include demo data", key="include_synthetic",
                   help="Demo data is synthetic and is hidden by default.")
