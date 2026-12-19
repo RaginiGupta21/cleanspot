@@ -53,6 +53,8 @@ def submit_report(*, token: str, category: str, severity: int, description: str 
                   latitude: float | None, longitude: float | None, location_label: str | None = None,
                   photo_bytes: bytes | None = None) -> str:
     """Validate, apply anti-spam rules, store. Returns the public report ID."""
+    if photo_bytes and settings.DEMO_MODE:
+        raise ReportError("Photo upload is switched off in the public demo. Submit the report without a photo.")
     description = validate(category, severity, description, latitude, longitude)
     label = privacy.redact_pii((location_label or "").strip())[:120] or None
     reporter = privacy.hash_token(token)

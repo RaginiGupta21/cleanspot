@@ -53,7 +53,11 @@ with st.form("report_form", clear_on_submit=True):
                           placeholder="e.g. Near the bus stand, Gate 2")
     description = st.text_area("Anything else we should know? (optional)", max_chars=settings.MAX_DESCRIPTION_CHARS,
                                placeholder="Please do not include names or phone numbers.")
-    photo = st.file_uploader("Photo (JPG or PNG, up to 5 MB). Photos make verification possible.", type=["jpg", "jpeg", "png"])
+    if settings.DEMO_MODE:
+        photo = None
+        st.caption("Photo upload is switched off in the public demo. On a real deployment, photos make verification possible.")
+    else:
+        photo = st.file_uploader("Photo (JPG or PNG, up to 5 MB). Photos make verification possible.", type=["jpg", "jpeg", "png"])
     consent = st.checkbox("I understand my report and photo may be shown publicly, without my name.")
     submitted = st.form_submit_button("Submit report", type="primary")
 

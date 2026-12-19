@@ -1,7 +1,7 @@
 import streamlit as st
 
 from config import settings
-from services import auth, report_service
+from services import auth, demo_data, report_service
 from services.rbac import can
 from ui.components import common, tour
 from ui.components.auth_ui import current_actor, sign_in, sign_out
@@ -82,6 +82,11 @@ with tab_in:
         except auth.AuthError as exc:
             st.error(str(exc))
     st.caption("Staff accounts are created by an administrator. They cannot be self-registered.")
+    if settings.DEMO_MODE:
+        with st.expander("Try the demo: accounts for every role"):
+            st.caption("This is a public demo, so these logins are public. They exist only here and reset when the app restarts.")
+            st.table({"Role": [settings.ROLE_LABELS[a[2]] for a in demo_data.DEMO_ACCOUNTS],
+                      "Username": [a[0] for a in demo_data.DEMO_ACCOUNTS], "Password": [a[1] for a in demo_data.DEMO_ACCOUNTS]})
 
 with tab_new:
     callout("A citizen account is optional. It needs only a username and password (no email or phone). "
