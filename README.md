@@ -7,7 +7,7 @@
 ![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-F7931E)
 ![Tests](https://img.shields.io/badge/tests-200%2B%20passing-2EA44F)
 
-**[Open the live demo](https://YOUR-APP-NAME.streamlit.app)** (uses synthetic demo data, resets when the app restarts)
+**[Open the live demo](https://cleanspot-target.streamlit.app/)** (uses synthetic demo data, resets when the app restarts)
 
 <p align="center"><img src="docs/screenshots/home.jpg" alt="CleanSpot home page" width="92%"></p>
 
